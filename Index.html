@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS — Everything. One Place.</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d18;color:#fff;font-family:Arial,sans-serif}
+header{padding:22px;background:#111a2d;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:27px;font-weight:bold;color:#78a9ff}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:15px;background:#101729}
+button{background:#1d2b45;color:white;border:1px solid #344766;padding:12px 16px;border-radius:9px;cursor:pointer}
+button:hover,.active{background:#3268bd}
+main{max-width:1000px;margin:auto;padding:25px}
+section{display:none}
+section.show{display:block}
+h1{font-size:35px}
+.panel{background:#141f34;padding:22px;border-radius:15px;margin:15px 0}
+input{background:#0b1425;color:white;border:1px solid #435577;border-radius:9px;padding:14px;width:100%;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.small{color:#aab9d2}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">NEXUS</div>
+<div>Everything. One Place.</div>
+</header>
+<nav>
+<button class="active" onclick="show('home',this)">Home</button>
+<button onclick="show('browser',this)">Browser</button>
+<button onclick="show('ai',this)">NEXUS AI</button>
+<button onclick="show('chat',this)">Chat</button>
+<button onclick="show('games',this)">Games</button>
+<button onclick="show('account',this)">Account</button>
+<button onclick="show('settings',this)">Settings</button>
+</nav>
+<main>
+<section id="home" class="show">
+<h1>Welcome to NEXUS.</h1>
+<p class="small">Your digital world, all in one place.</p>
+<div class="grid">
+<div class="panel"><h2>🌐 Browser</h2><p>Explore the web.</p></div>
+<div class="panel"><h2>🤖 NEXUS AI</h2><p>Your AI assistant.</p></div>
+<div class="panel"><h2>💬 Chat</h2><p>Connect with people.</p></div>
+<div class="panel"><h2>🎮 Games</h2><p>Enter the game center.</p></div>
+</div>
+</section>
+<section id="browser">
+<h1>Web Browser</h1>
+<div class="panel">
+<input id="search" placeholder="Search the web or enter a website">
+<button onclick="searchWeb()">Search</button>
+</div>
+</section>
+<section id="ai">
+<h1>NEXUS AI</h1>
+<div class="panel">
+<p>Your AI assistant will live here.</p>
+<p class="small">The secure AI backend still needs to be connected.</p>
+</div>
+</section>
+<section id="chat">
+<h1>NEXUS Chat</h1>
+<div class="panel">
+<p class="small">Local demonstration only. Not connected to other users.</p>
+<div id="messages"></div>
+<input id="message" placeholder="Write a message">
+<button onclick="sendMessage()">Send</button>
+</div>
+</section>
+<section id="games">
+<h1>Game Center</h1>
+<div class="panel">
+<h2>Tic Tac Toe</h2>
+<div id="board" class="grid"></div>
+<p id="status">Player X's turn</p>
+<button onclick="resetGame()">Restart</button>
+</div>
+</section>
+<section id="account">
+<h1>Your Account</h1>
+<div class="panel"><p>Account registration and secure sign-in are coming soon.</p></div>
+</section>
+<section id="settings">
+<h1>Settings</h1>
+<div class="panel"><p>Customize your NEXUS experience.</p></div>
+</section>
+</main>
+<script>
+function show(id,button){
+document.querySelectorAll('main section').forEach(s=>s.classList.remove('show'));
+document.getElementById(id).classList.add('show');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+button.classList.add('active');
+}
+function searchWeb(){
+let q=document.getElementById('search').value.trim();
+if(!q)return;
+let url=/^https?:\/\//i.test(q)?q:'https://www.google.com/search?q='+encodeURIComponent(q);
+window.open(url,'_blank');
+}
+function sendMessage(){
+let input=document.getElementById('message');
+if(!input.value.trim())return;
+let p=document.createElement('p');
+p.textContent='You: '+input.value;
+document.getElementById('messages').appendChild(p);
+input.value='';
+}
+let cells=Array(9).fill('');
+let player='X';
+function drawBoard(){
+let board=document.getElementById('board');
+board.innerHTML='';
+cells.forEach((v,i)=>{
+let b=document.createElement('button');
+b.textContent=v||' ';
+b.style.height='65px';
+b.style.fontSize='25px';
+b.onclick=()=>play(i);
+board.appendChild(b);
+});
+}
+function play(i){
+if(cells[i]||winner())return;
+cells[i]=player;
+let w=winner();
+document.getElementById('status').textContent=w?'Player '+w+' wins!':cells.every(Boolean)?'Draw!':'Player '+(player==='X'?'O':'X')+"'s turn";
+player=player==='X'?'O':'X';
+drawBoard();
+}
+function winner(){
+let lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+for(let line of lines)if(cells[line[0]]&&cells[line[0]]===cells[line[1]]&&cells[line[1]]===cells[line[2]])return cells[line[0]];
+return null;
+}
+function resetGame(){
+cells=Array(9).fill('');
+player='X';
+document.getElementById('status').textContent="Player X's turn";
+drawBoard();
+}
+drawBoard();
+</script>
+</body>
+</html>
